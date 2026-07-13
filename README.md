@@ -212,3 +212,8 @@ Computer Science and Technology Student
 ## 📄 License
 
 This project is developed for educational purposes.
+## 📄 Project Report
+
+The complete project report is available here:
+
+**➡️ [Online Examination System Report](Online_Examination_System_Report.pdf)**
