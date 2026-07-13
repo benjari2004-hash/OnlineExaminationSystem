@@ -1,0 +1,666 @@
+/* ================================================================
+   Online Examination System — Design System
+   Linear / Stripe / Raycast aesthetic
+   JavaFX 21 | Java 17
+   ================================================================
+
+   COLOR TOKENS
+   ─────────────────────────────────────────
+   Canvas    #FBFBFD    page background
+   Surface   #FFFFFF    cards, panels, inputs
+   Border    #E8E8EC    default borders
+   Text-1    #16161A    primary text
+   Text-2    #6E6E78    secondary text
+   Muted     #9B9BA4    placeholders, meta
+   Accent    #5B5BD6    interactive blue-violet
+   AccHov    #4D4DB8    accent hover
+   AccTint   #EDEDFA    accent tinted background
+   AccLight  #C4C4E8    accent border light
+   Success   #3D9A50
+   Warning   #C99A2E
+   Danger    #D64545
+   ================================================================ */
+
+/* ── Root / Canvas ────────────────────────────────────────────── */
+.root {
+    -fx-font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    -fx-background-color: #FBFBFD;
+    -fx-font-size: 14px;
+    -fx-text-fill: #16161A;
+}
+
+/* ── Authentication Screens ───────────────────────────────────── */
+.login-root {
+    -fx-background-color: #F2F2F6;
+}
+
+.auth-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.09), 28, 0, 0, 6);
+}
+
+.auth-brand {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5B5BD6;
+}
+
+.auth-tagline {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9B9BA4;
+}
+
+.auth-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.auth-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #6E6E78;
+}
+
+/* ── Typography Scale ─────────────────────────────────────────── */
+.title-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.subtitle-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9B9BA4;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.error-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #D64545;
+    -fx-background-color: #FFF1F1;
+    -fx-background-radius: 8;
+    -fx-border-color: #F5C0C0;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+}
+
+.status-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9B9BA4;
+}
+
+/* ── Text Inputs ──────────────────────────────────────────────── */
+.text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #16161A;
+    -fx-prompt-text-fill: #9B9BA4;
+    -fx-pref-height: 40;
+}
+
+.text-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #5B5BD6;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(91,91,214,0.14), 6, 0, 0, 0);
+}
+
+.text-area {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 14px;
+    -fx-text-fill: #16161A;
+    -fx-prompt-text-fill: #9B9BA4;
+}
+
+.text-area:focused {
+    -fx-border-color: #5B5BD6;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(91,91,214,0.12), 6, 0, 0, 0);
+}
+
+.text-area .content {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-padding: 8 10;
+}
+
+.text-area:focused .content {
+    -fx-background-color: #FFFFFF;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.button {
+    -fx-padding: 8 16;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-border-width: 1;
+    -fx-border-color: transparent;
+}
+
+/* Primary — accent filled */
+.primary-button {
+    -fx-background-color: #5B5BD6;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(91,91,214,0.30), 8, 0, 0, 2);
+}
+.primary-button:hover   { -fx-background-color: #4D4DB8; }
+.primary-button:pressed { -fx-background-color: #4040A0; -fx-effect: none; }
+.primary-button:disabled {
+    -fx-background-color: #C4C4E8;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: none;
+}
+
+/* Secondary — outlined */
+.secondary-button {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #16161A;
+    -fx-border-color: #E8E8EC;
+}
+.secondary-button:hover   { -fx-background-color: #FBFBFD; -fx-border-color: #D0D0D8; }
+.secondary-button:pressed { -fx-background-color: #F4F4F8; }
+.secondary-button:disabled { -fx-background-color: #F4F4F8; -fx-text-fill: #9B9BA4; }
+
+/* Success — green filled */
+.success-button {
+    -fx-background-color: #3D9A50;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(61,154,80,0.25), 6, 0, 0, 2);
+}
+.success-button:hover   { -fx-background-color: #328542; }
+.success-button:pressed { -fx-background-color: #286E36; -fx-effect: none; }
+.success-button:disabled { -fx-background-color: #A8D8B2; -fx-effect: none; }
+
+/* Danger — red filled */
+.danger-button {
+    -fx-background-color: #D64545;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(214,69,69,0.25), 6, 0, 0, 2);
+}
+.danger-button:hover   { -fx-background-color: #B83A3A; }
+.danger-button:pressed { -fx-background-color: #9C3030; -fx-effect: none; }
+.danger-button:disabled { -fx-background-color: #F0A0A0; -fx-effect: none; }
+
+/* ── Top Navigation Bar ───────────────────────────────────────── */
+.top-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E8E8EC transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0, 0, 2);
+}
+
+.top-bar .title-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.top-bar .subtitle-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9B9BA4;
+}
+
+/* ── TableView ────────────────────────────────────────────────── */
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-background-radius: 0;
+    -fx-effect: none;
+}
+
+/* Header strip — accent-tinted, one solid bottom border */
+.table-view .column-header-background {
+    -fx-background-color: #F4F3FF;
+    -fx-border-color: transparent transparent #E5E7EB transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* Individual column headers — no vertical dividers between them */
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-size: 44px;
+}
+
+/* Header label — Inter Bold 13px, accent color */
+.table-view .column-header .label {
+    -fx-text-fill: #5B5BD6;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 0 16;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* Sort arrow inherits accent color */
+.table-view .column-header .arrow {
+    -fx-background-color: #5B5BD6;
+}
+
+/* Filler cell at the right of the header row */
+.table-view .filler {
+    -fx-background-color: #F4F3FF;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+/* Body cells — no vertical grid lines, generous horizontal padding */
+.table-view .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 16;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* Body rows */
+.table-row-cell {
+    -fx-cell-size: 44px;
+    -fx-border-color: transparent transparent #F2F2F6 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-background-color: #FFFFFF;
+}
+
+/* Very subtle alternating rows */
+.table-row-cell:odd  { -fx-background-color: #FCFCFD; }
+.table-row-cell:even { -fx-background-color: #FFFFFF; }
+
+.table-row-cell:hover {
+    -fx-background-color: #F6F5FF;
+}
+
+.table-row-cell:hover:empty {
+    -fx-background-color: transparent;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #ECE9FF;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #3F3FB8;
+}
+
+/* ── ListView ─────────────────────────────────────────────────── */
+.list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+}
+
+.list-cell {
+    -fx-padding: 9 14;
+    -fx-font-size: 13px;
+    -fx-text-fill: #16161A;
+    -fx-border-color: transparent transparent #F2F2F6 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.list-cell:selected {
+    -fx-background-color: #EDEDFA;
+    -fx-text-fill: #5B5BD6;
+}
+
+.list-cell:hover {
+    -fx-background-color: #F4F4FF;
+}
+
+/* ── SplitPane ────────────────────────────────────────────────── */
+.split-pane {
+    -fx-background-color: #FBFBFD;
+    -fx-padding: 0;
+}
+
+.split-pane > .split-pane-divider {
+    -fx-background-color: #E8E8EC;
+    -fx-padding: 0 1;
+}
+
+/* ── ScrollPane ───────────────────────────────────────────────── */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Transparent scroll panes nested inside exam cards */
+.question-card .scroll-pane,
+.answer-card .scroll-pane {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+}
+
+.question-card .scroll-pane > .viewport,
+.answer-card .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ── ComboBox ─────────────────────────────────────────────────── */
+.combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+    -fx-pref-height: 36;
+}
+
+.combo-box:focused {
+    -fx-border-color: #5B5BD6;
+}
+
+.combo-box .list-cell {
+    -fx-padding: 4 10;
+    -fx-border-color: transparent;
+    -fx-text-fill: #16161A;
+}
+
+/* ── ChoiceBox ────────────────────────────────────────────────── */
+.choice-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+}
+
+.choice-box:focused {
+    -fx-border-color: #5B5BD6;
+}
+
+/* ── RadioButton — Full-Width MCQ Option Cards ────────────────── */
+.radio-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #16161A;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #E8E8EC;
+    -fx-border-width: 1;
+    -fx-background-color: #FFFFFF;
+    -fx-max-width: Infinity;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.radio-button:hover {
+    -fx-background-color: #F4F4FF;
+    -fx-border-color: #C4C4E8;
+}
+
+.radio-button:selected {
+    -fx-text-fill: #5B5BD6;
+    -fx-background-color: #EDEDFA;
+    -fx-border-color: #5B5BD6;
+    -fx-font-weight: bold;
+}
+
+.radio-button .radio {
+    -fx-border-color: #9B9BA4;
+    -fx-border-radius: 100;
+    -fx-background-radius: 100;
+    -fx-background-color: white;
+    -fx-padding: 3;
+}
+
+.radio-button:selected .radio {
+    -fx-border-color: #5B5BD6;
+    -fx-background-color: white;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: #5B5BD6;
+    -fx-background-radius: 100;
+    -fx-scale-x: 0.7;
+    -fx-scale-y: 0.7;
+}
+
+/* ── Separator ────────────────────────────────────────────────── */
+.separator .line {
+    -fx-border-color: #E8E8EC;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ── Status Bar (thin bottom info strip) ─────────────────────── */
+.status-bar {
+    -fx-background-color: #FBFBFD;
+    -fx-border-color: #E8E8EC transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ── Bottom Action Bar ────────────────────────────────────────── */
+.bottom-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8E8EC transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.03), 4, 0, 0, -1);
+}
+
+/* ── Section Card (wraps tables / content blocks) ─────────────── */
+.section-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 2);
+}
+
+/* ── Question Card (Exam Taking) ──────────────────────────────── */
+.question-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 2);
+}
+
+/* ── Answer Card (Exam Taking) ────────────────────────────────── */
+.answer-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 2);
+}
+
+/* ── Timer (Exam Taking) ──────────────────────────────────────── */
+.timer-label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5B5BD6;
+    -fx-background-color: #EDEDFA;
+    -fx-background-radius: 8;
+    -fx-border-color: #C4C4E8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 4 14;
+}
+
+/* Applied via inline style in controller at < 60 s */
+.timer-warning {
+    -fx-text-fill: #C99A2E;
+    -fx-background-color: #FEFCE8;
+    -fx-border-color: #EDD97A;
+}
+
+/* ── Webcam Panel (Exam Taking sidebar) ───────────────────────── */
+.webcam-panel {
+    -fx-background-color: #FBFBFD;
+    -fx-border-color: #E8E8EC;
+    -fx-border-width: 0 0 0 1;
+}
+
+.webcam-header {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9B9BA4;
+}
+
+.webcam-status {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9B9BA4;
+    -fx-wrap-text: true;
+}
+
+.webcam-record-btn {
+    -fx-background-color: #3D9A50;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+}
+
+.webcam-record-btn:hover   { -fx-background-color: #328542; }
+.webcam-record-btn:pressed { -fx-background-color: #286E36; }
+
+.webcam-record-btn:disabled {
+    -fx-background-color: #E8E8EC;
+    -fx-text-fill: #9B9BA4;
+}
+
+/* ── Auth Brand Panel (light left side, Login / Register) ─────── */
+.auth-brand-panel {
+    -fx-background-color: #F7F8FD;
+    -fx-border-color: transparent #E8E8EC transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.auth-logo-mark {
+    -fx-background-color: #5B5BD6;
+    -fx-background-radius: 12;
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-max-width: 52;
+    -fx-max-height: 52;
+}
+
+.auth-panel-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16161A;
+}
+
+.auth-panel-tagline {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9B9BA4;
+}
+
+/* ── Auth Right Panel background (gray, centers the card) ─────── */
+.auth-right-panel {
+    -fx-background-color: #F2F2F6;
+}
+
+/* ── Attachment Zone (file / image upload areas) ─────────────── */
+.attachment-zone {
+    -fx-background-color: #F8F8FD;
+    -fx-background-radius: 8;
+    -fx-border-color: #C4C4E8;
+    -fx-border-style: dashed;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-padding: 14 16;
+}
+
+.attachment-zone:hover {
+    -fx-background-color: #F0F0FA;
+    -fx-border-color: #5B5BD6;
+}
+
+/* ── Info note (tinted accent panel) ─────────────────────────── */
+.info-note {
+    -fx-background-color: #EDEDFA;
+    -fx-background-radius: 8;
+    -fx-border-color: #C4C4E8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+    -fx-font-size: 12px;
+    -fx-text-fill: #5B5BD6;
+    -fx-wrap-text: true;
+}
+
+/* ── Submit — enlarged primary action in exam bottom bar ─────── */
+.submit-primary {
+    -fx-background-color: #3D9A50;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 28;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(61,154,80,0.32), 10, 0, 0, 3);
+    -fx-cursor: hand;
+}
+.submit-primary:hover   { -fx-background-color: #328542; }
+.submit-primary:pressed { -fx-background-color: #286E36; -fx-effect: none; }
+.submit-primary:disabled { -fx-background-color: #A8D8B2; -fx-effect: none; -fx-text-fill: #FFFFFF; }
+
+/* ── AI Chat Bubbles ──────────────────────────────────────────── */
+.chat-bubble-user {
+    -fx-background-color: #5B5BD6;
+    -fx-text-fill: white;
+    -fx-background-radius: 14 14 2 14;
+    -fx-padding: 10 14;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+
+.chat-bubble-ai {
+    -fx-background-color: #F4F4F8;
+    -fx-text-fill: #16161A;
+    -fx-background-radius: 14 14 14 2;
+    -fx-padding: 10 14;
+    -fx-font-size: 14px;
+    -fx-border-color: #E8E8EC;
+    -fx-border-radius: 14 14 14 2;
+    -fx-border-width: 1;
+    -fx-wrap-text: true;
+}

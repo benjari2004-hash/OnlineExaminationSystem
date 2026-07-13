@@ -1,0 +1,123 @@
+@startuml navigation_flow
+!theme plain
+skinparam backgroundColor #FBFBFD
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI, Arial"
+
+skinparam state {
+    BackgroundColor       #FFFFFF
+    BorderColor           #5B5BD6
+    FontColor             #16161A
+    ArrowColor            #5B5BD6
+    StartColor            #5B5BD6
+    EndColor              #16161A
+}
+
+skinparam note {
+    BackgroundColor #EDEDFA
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+}
+
+title Online Examination System — Screen Navigation Flow
+
+' ═══════════════════════════════════
+'  STATES (Screens)
+' ═══════════════════════════════════
+state "**Login**\nLogin.fxml" as Login
+state "**Register**\nRegister.fxml" as Register
+
+state "**Admin Dashboard**\nAdminDashboard.fxml" as AdminDash
+state "**Create Exam**\nCreateExam.fxml" as CreateExam
+state "**Edit Exam**\nEditExam.fxml" as EditExam
+state "**Exam Review / Grade**\nExamReview.fxml" as ExamReview
+
+state "**Student Dashboard**\nStudentDashboard.fxml" as StudentDash
+state "**Exam Taking**\nExamTaking.fxml" as ExamTaking
+state "**My Results**\nResult.fxml" as Results
+
+' ═══════════════════════════════════
+'  START
+' ═══════════════════════════════════
+[*] --> Login : App launched
+
+' ═══════════════════════════════════
+'  LOGIN TRANSITIONS
+' ═══════════════════════════════════
+Login --> Register      : Click "Create student account"
+Login --> AdminDash     : Login success\n[role == ADMIN]
+Login --> StudentDash   : Login success\n[role == STUDENT]
+
+' ═══════════════════════════════════
+'  REGISTER TRANSITIONS
+' ═══════════════════════════════════
+Register --> Login : Registration success\n(1.5 s auto-redirect)
+Register --> Login : Click "Back to Sign In"
+
+' ═══════════════════════════════════
+'  ADMIN DASHBOARD TRANSITIONS
+' ═══════════════════════════════════
+AdminDash --> CreateExam  : Click "Create"
+AdminDash --> EditExam    : Select exam → Click "Edit"
+AdminDash --> ExamReview  : Click "Review & Grade"
+AdminDash --> Login       : Click "Sign Out"\n(SessionManager.logout)
+
+' ═══════════════════════════════════
+'  CREATE / EDIT EXAM TRANSITIONS
+' ═══════════════════════════════════
+CreateExam --> AdminDash : Click "Back" or Save success
+EditExam   --> AdminDash : Click "Back" or Save success
+
+' ═══════════════════════════════════
+'  EXAM REVIEW TRANSITIONS
+' ═══════════════════════════════════
+ExamReview --> AdminDash : Click "Back"
+
+' ═══════════════════════════════════
+'  STUDENT DASHBOARD TRANSITIONS
+' ═══════════════════════════════════
+StudentDash --> ExamTaking  : Select exam → Click "Start Selected Exam"\n[not submitted · SessionManager.startExam()]
+StudentDash --> Results     : Click "My Results"
+StudentDash --> Login       : Click "Logout"\n(SessionManager.logout)
+
+' ═══════════════════════════════════
+'  EXAM TAKING TRANSITIONS
+' ═══════════════════════════════════
+ExamTaking --> StudentDash : Submit success\nor Timer reaches 00:00 (auto-submit)\n[SessionManager.endExam()]
+ExamTaking --> StudentDash : Click "Back"\n[warning dialog if exam active]
+
+' ═══════════════════════════════════
+'  RESULTS TRANSITIONS
+' ═══════════════════════════════════
+Results --> StudentDash : Click "Dashboard"
+
+' ═══════════════════════════════════
+'  NOTES
+' ═══════════════════════════════════
+note right of Login
+  Entry point for all users.
+  Role determines which
+  dashboard is shown.
+end note
+
+note right of ExamTaking
+  Floating AI chat Stage
+  opens/closes independently.
+  Does not replace the screen.
+  Timer auto-submits at 00:00.
+end note
+
+note right of EditExam
+  Accessed via NavigationManager
+  .pendingExam (one-time handoff
+  from AdminDashboard).
+end note
+
+note right of AdminDash
+  "Quick Grade" opens an inline
+  TextInputDialog — no navigation.
+  "Publish/Unpublish" toggles in
+  place — no navigation.
+end note
+
+@enduml

@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.exam.controller.ExamReviewController"
+            prefWidth="1100" prefHeight="740">
+
+    <!-- ══ TOP BAR ════════════════════════════════════════════════ -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+            <padding><Insets top="0" right="24" bottom="0" left="24"/></padding>
+            <VBox spacing="2" minHeight="56" alignment="CENTER_LEFT">
+                <Label text="Admin Dashboard" styleClass="subtitle-label"/>
+                <Label text="Submission Review &amp; Grading" styleClass="title-label"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Admin Dashboard"
+                    onAction="#handleBack"
+                    styleClass="secondary-button"/>
+        </HBox>
+    </top>
+
+    <!-- ══ CENTER: submission list (left) | grading workspace (right) ═ -->
+    <center>
+        <SplitPane dividerPositions="0.40">
+
+            <!-- ────────────────────────────────────────────────────
+                 LEFT PANEL — Filter + Submission List
+                 ──────────────────────────────────────────────────── -->
+            <VBox spacing="12">
+                <padding><Insets top="18" right="12" bottom="14" left="18"/></padding>
+
+                <!-- Compact filter card -->
+                <VBox styleClass="section-card" spacing="0">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <padding><Insets top="10" right="14" bottom="10" left="14"/></padding>
+                        <Label text="Exam" styleClass="field-label"/>
+                        <ComboBox fx:id="examFilterCombo"
+                                  onAction="#handleFilterChange"
+                                  HBox.hgrow="ALWAYS"
+                                  maxWidth="Infinity"/>
+                        <Button text="↺ Refresh"
+                                onAction="#handleRefresh"
+                                styleClass="secondary-button"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Submission list — fills remaining panel height -->
+                <VBox styleClass="section-card" VBox.vgrow="ALWAYS" spacing="0">
+
+                    <HBox alignment="CENTER_LEFT">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <VBox spacing="2">
+                            <Label text="Submissions" styleClass="section-title"/>
+                            <Label text="Select a row to review and grade"
+                                   styleClass="subtitle-label"/>
+                        </VBox>
+                    </HBox>
+
+                    <Separator style="-fx-background-color:#E8E8EC;"/>
+
+                    <TableView fx:id="submissionTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="subIdCol"      text="ID"      prefWidth="44"/>
+                            <TableColumn fx:id="subStudentCol" text="Student" prefWidth="110"/>
+                            <TableColumn fx:id="subExamCol"    text="Exam"    prefWidth="150"/>
+                            <TableColumn fx:id="subTimeCol"    text="Time"    prefWidth="120"/>
+                            <TableColumn fx:id="subScoreCol"   text="Score"   prefWidth="66"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="No submissions found."
+                                   style="-fx-text-fill:#9B9BA4; -fx-font-size:12px;"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <!-- ────────────────────────────────────────────────────
+                 RIGHT PANEL — Grading Workspace
+                 ──────────────────────────────────────────────────── -->
+            <ScrollPane fitToWidth="true"
+                        style="-fx-border-color:transparent;
+                               -fx-background-color:#FBFBFD;">
+                <VBox spacing="14">
+                    <padding><Insets top="18" right="18" bottom="18" left="14"/></padding>
+
+                    <!-- ── Submission Info card ─────────────────── -->
+                    <VBox styleClass="section-card" spacing="0">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+
+                            <!--
+                                detailStudentLabel: controller sets
+                                "Student: X (ID: Y)"
+                                detailExamLabel: controller sets
+                                "Exam: X | Submitted: Y"
+                            -->
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label fx:id="detailStudentLabel"
+                                       styleClass="section-title"
+                                       wrapText="true"/>
+                                <Label fx:id="detailExamLabel"
+                                       styleClass="subtitle-label"
+                                       wrapText="true"/>
+                            </VBox>
+
+                            <!--
+                                viewQuestionImagesButton — starts disabled.
+                                Controller enables it when a submission is selected
+                                and the exam has questions with images.
+                            -->
+                            <Button fx:id="viewQuestionImagesButton"
+                                    text="🖼 Question Images"
+                                    onAction="#handleViewQuestionImages"
+                                    styleClass="secondary-button"
+                                    disable="true"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- ── Student Answers card ─────────────────── -->
+                    <!--
+                        answerTextArea is READ-ONLY.
+                        Controller fills it via buildAnswerDisplay():
+                        each question shows the MCQ options, student's choice,
+                        correct answer, and CORRECT/WRONG verdict.
+                        Open-ended questions show the student's text + grading note.
+                    -->
+                    <VBox styleClass="section-card" spacing="0">
+                        <HBox alignment="CENTER_LEFT">
+                            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                            <VBox spacing="2">
+                                <Label text="Student Answers" styleClass="section-title"/>
+                                <Label text="MCQ results auto-evaluated · open-ended answers require manual grading"
+                                       styleClass="subtitle-label" wrapText="true"/>
+                            </VBox>
+                        </HBox>
+                        <Separator style="-fx-background-color:#E8E8EC;"/>
+                        <VBox>
+                            <padding><Insets top="12" right="14" bottom="14" left="14"/></padding>
+                            <TextArea fx:id="answerTextArea"
+                                      editable="false"
+                                      wrapText="true"
+                                      prefHeight="210"
+                                      styleClass="text-area"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- ── Submitted Image card ─────────────────── -->
+                    <!--
+                        answerImageView starts hidden (visible=false).
+                        noImageLabel starts visible with "No submission selected."
+                        Controller toggles both via setVisible() depending on
+                        whether the submission has an answerFilePath.
+                        Both nodes are in the same StackPane so only one shows
+                        at a time.
+                    -->
+                    <VBox styleClass="section-card" spacing="0">
+                        <HBox alignment="CENTER_LEFT">
+                            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                            <VBox spacing="2">
+                                <Label text="Submitted Image" styleClass="section-title"/>
+                                <Label text="Image uploaded by student as part of their answer"
+                                       styleClass="subtitle-label"/>
+                            </VBox>
+                        </HBox>
+                        <Separator style="-fx-background-color:#E8E8EC;"/>
+                        <VBox>
+                            <padding><Insets top="12" right="14" bottom="14" left="14"/></padding>
+                            <!--
+                                Styled as a modern attachment preview zone.
+                                StackPane stacks imageView on top of the placeholder label;
+                                controller shows one, hides the other.
+                            -->
+                            <StackPane prefHeight="160"
+                                       style="-fx-background-color:#F4F4F8;
+                                              -fx-background-radius:8;
+                                              -fx-border-color:#E8E8EC;
+                                              -fx-border-radius:8;
+                                              -fx-border-width:1;">
+                                <ImageView fx:id="answerImageView"
+                                           fitWidth="380" preserveRatio="true"
+                                           visible="false"/>
+                                <Label fx:id="noImageLabel"
+                                       text="No submission selected."
+                                       styleClass="subtitle-label"/>
+                            </StackPane>
+                        </VBox>
+                    </VBox>
+
+                    <!-- ── Manual Grade card ─────────────────────── -->
+                    <!--
+                        Accent-tinted header distinguishes the grading area
+                        from the read-only answer panels above.
+                        scoreField is the primary editable element (large, centered).
+                        saveScoreButton starts disabled; controller enables it
+                        when a submission is selected.
+                    -->
+                    <VBox styleClass="section-card" spacing="0">
+
+                        <!-- Accent header — visually signals "action required" -->
+                        <HBox alignment="CENTER_LEFT"
+                              style="-fx-background-color:#EDEDFA;
+                                     -fx-background-radius:12 12 0 0;">
+                            <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                            <VBox spacing="2">
+                                <Label text="Manual Grade"
+                                       style="-fx-font-size:14px; -fx-font-weight:bold;
+                                              -fx-text-fill:#5B5BD6;"/>
+                                <Label text="Assign a final score · this overrides any auto-calculated result"
+                                       styleClass="subtitle-label" wrapText="true"/>
+                            </VBox>
+                        </HBox>
+
+                        <Separator style="-fx-background-color:#C4C4E8;"/>
+
+                        <VBox spacing="10">
+                            <padding><Insets top="16" right="20" bottom="20" left="20"/></padding>
+
+                            <Label text="Score (0 – 100)" styleClass="field-label"/>
+
+                            <!-- Large centered score input — primary editable element -->
+                            <TextField fx:id="scoreField"
+                                       promptText="0 – 100"
+                                       maxWidth="Infinity"
+                                       style="-fx-font-size:22px; -fx-font-weight:bold;
+                                              -fx-text-fill:#16161A;
+                                              -fx-alignment:CENTER;
+                                              -fx-padding:12 16;
+                                              -fx-background-radius:10;
+                                              -fx-border-radius:10;
+                                              -fx-border-color:#5B5BD6;
+                                              -fx-border-width:2;
+                                              -fx-background-color:#FFFFFF;"/>
+
+                            <!-- Save Grade — full-width primary action for this panel -->
+                            <Button fx:id="saveScoreButton"
+                                    text="✓ Save Grade"
+                                    onAction="#handleSaveScore"
+                                    styleClass="success-button"
+                                    disable="true"
+                                    maxWidth="Infinity"/>
+                        </VBox>
+                    </VBox>
+
+                </VBox>
+            </ScrollPane>
+
+        </SplitPane>
+    </center>
+
+    <!-- ══ STATUS BAR ══════════════════════════════════════════════ -->
+    <bottom>
+        <HBox styleClass="status-bar">
+            <padding><Insets top="7" right="24" bottom="7" left="24"/></padding>
+            <Label fx:id="statusLabel" styleClass="status-label"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

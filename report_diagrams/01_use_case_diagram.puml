@@ -1,0 +1,148 @@
+@startuml use_case_diagram
+!theme plain
+skinparam backgroundColor #FBFBFD
+skinparam actorStyle awesome
+
+skinparam usecase {
+    BackgroundColor #EDEDFA
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+    ArrowColor      #5B5BD6
+}
+skinparam actor {
+    BackgroundColor #5B5BD6
+    BorderColor     #4D4DB8
+    FontColor       #FFFFFF
+}
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+left to right direction
+
+' ─────────────────────────────────────
+'  Actors
+' ─────────────────────────────────────
+actor Student       as S
+actor Administrator as A
+
+' ─────────────────────────────────────
+'  System boundary
+' ─────────────────────────────────────
+rectangle "Online Examination System" {
+
+    ' ── Authentication ──────────────
+    package "Authentication" {
+        usecase "Log In"              as UC_Login
+        usecase "Log Out"             as UC_Logout
+        usecase "Register Account"    as UC_Register
+        usecase "Verify Credentials"  as UC_Verify
+        usecase "Auto-Upgrade Password\n(plaintext → BCrypt)" as UC_Upgrade
+    }
+
+    ' ── Student Features ────────────
+    package "Exam Taking" {
+        usecase "View Available Exams"   as UC_ViewExams
+        usecase "Start Exam"             as UC_Start
+        usecase "Answer MCQ Question"    as UC_MCQ
+        usecase "Answer TEXT Question"   as UC_TEXT
+        usecase "Navigate Questions"     as UC_Nav
+        usecase "View Question Image"    as UC_QImg
+        usecase "View Reference File"    as UC_RefFile
+        usecase "Upload Answer Image"    as UC_UploadAns
+        usecase "Submit Exam"            as UC_Submit
+        usecase "Auto-Submit on Timeout" as UC_AutoSubmit
+        usecase "Auto-Grade MCQ"         as UC_AutoGrade
+        usecase "Chat with AI Assistant" as UC_AI
+        usecase "Monitor Webcam Feed"    as UC_Webcam
+        usecase "Toggle Recording"       as UC_Record
+    }
+
+    package "Results" {
+        usecase "View My Results"        as UC_Results
+        usecase "View Submission History" as UC_History
+    }
+
+    ' ── Admin Features ──────────────
+    package "Exam Management" {
+        usecase "Create Exam"            as UC_Create
+        usecase "Edit Exam"              as UC_Edit
+        usecase "Publish / Unpublish Exam" as UC_Publish
+        usecase "Delete Exam"            as UC_Delete
+        usecase "Add Question (MCQ)"     as UC_AddMCQ
+        usecase "Add Question (TEXT)"    as UC_AddTEXT
+        usecase "Attach Question Image"  as UC_AttachQImg
+        usecase "Attach Reference Document" as UC_AttachRef
+        usecase "Remove Question"        as UC_RemoveQ
+    }
+
+    package "Grading & Review" {
+        usecase "View All Submissions"   as UC_AllSubs
+        usecase "Review Submission Detail" as UC_ReviewDetail
+        usecase "View MCQ Answer Breakdown" as UC_MCQBreak
+        usecase "View TEXT Answers"      as UC_TEXTAns
+        usecase "View Student Answer Image" as UC_AnsImg
+        usecase "View Question Images Gallery" as UC_QGallery
+        usecase "Assign / Override Score" as UC_Grade
+    }
+}
+
+' ─────────────────────────────────────
+'  Student associations
+' ─────────────────────────────────────
+S --> UC_Login
+S --> UC_Register
+S --> UC_Logout
+S --> UC_ViewExams
+S --> UC_Start
+S --> UC_MCQ
+S --> UC_TEXT
+S --> UC_Nav
+S --> UC_QImg
+S --> UC_RefFile
+S --> UC_UploadAns
+S --> UC_Submit
+S --> UC_AI
+S --> UC_Webcam
+S --> UC_Record
+S --> UC_Results
+S --> UC_History
+
+' ─────────────────────────────────────
+'  Admin associations
+' ─────────────────────────────────────
+A --> UC_Login
+A --> UC_Logout
+A --> UC_Create
+A --> UC_Edit
+A --> UC_Publish
+A --> UC_Delete
+A --> UC_AddMCQ
+A --> UC_AddTEXT
+A --> UC_AttachQImg
+A --> UC_AttachRef
+A --> UC_RemoveQ
+A --> UC_AllSubs
+A --> UC_ReviewDetail
+A --> UC_Grade
+
+' ─────────────────────────────────────
+'  Include relationships
+' ─────────────────────────────────────
+UC_Login    ..> UC_Verify     : <<include>>
+UC_Verify   ..> UC_Upgrade    : <<include>>
+
+UC_Start    ..> UC_ViewExams  : <<include>>
+
+UC_Submit   ..> UC_AutoGrade  : <<include>>
+UC_AutoSubmit ..> UC_Submit   : <<include>>
+
+UC_Create   ..> UC_AddMCQ     : <<include>>
+UC_Edit     ..> UC_AddMCQ     : <<extend>>
+UC_Edit     ..> UC_RemoveQ    : <<extend>>
+
+UC_ReviewDetail ..> UC_MCQBreak  : <<include>>
+UC_ReviewDetail ..> UC_TEXTAns   : <<extend>>
+UC_ReviewDetail ..> UC_AnsImg    : <<extend>>
+UC_ReviewDetail ..> UC_QGallery  : <<extend>>
+
+@enduml

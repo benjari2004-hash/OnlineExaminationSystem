@@ -1,0 +1,88 @@
+@startuml er_diagram
+!theme plain
+skinparam backgroundColor #FBFBFD
+skinparam shadowing false
+skinparam linetype ortho
+
+skinparam entity {
+    BackgroundColor #FFFFFF
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+    HeaderBackgroundColor #EDEDFA
+}
+skinparam ArrowColor #5B5BD6
+
+' ═══════════════════════════════════════════════
+'  ENTITIES
+' ═══════════════════════════════════════════════
+
+entity "users" as users {
+    * **user_id** : INT  <<PK, AUTO_INCREMENT>>
+    --
+    * username : VARCHAR(100)  <<UNIQUE>>
+    * password : VARCHAR(255)  <<BCrypt hash>>
+    * role     : ENUM('ADMIN','STUDENT')
+}
+
+entity "exams" as exams {
+    * **id** : INT  <<PK, AUTO_INCREMENT>>
+    --
+    * title              : VARCHAR(255)
+      description        : TEXT
+      question_file_path : VARCHAR(500)
+      time_limit_minutes : INT  <<DEFAULT 30>>
+      status             : ENUM('DRAFT','PUBLISHED')
+    * created_by         : INT  <<FK>>
+      created_at         : TIMESTAMP
+}
+
+entity "questions" as questions {
+    * **id** : INT  <<PK, AUTO_INCREMENT>>
+    --
+    * exam_id        : INT  <<FK>>
+    * question_text  : TEXT
+      option_a       : VARCHAR(500)
+      option_b       : VARCHAR(500)
+      option_c       : VARCHAR(500)
+      option_d       : VARCHAR(500)
+      correct_option : CHAR(1)  <<A/B/C/D or '-'>>
+      question_order : INT  <<DEFAULT 1>>
+      question_type  : ENUM('MCQ','TEXT')
+      image_path     : VARCHAR(500)
+}
+
+entity "submissions" as submissions {
+    * **submission_id** : INT  <<PK, AUTO_INCREMENT>>
+    --
+    * student_id       : INT  <<FK>>
+    * exam_id          : INT  <<FK>>
+      answer_text      : TEXT  <<'q1:A|q2:B|...'>>
+      answer_image_path: VARCHAR(500)
+      submit_time      : TIMESTAMP
+      score            : INT  <<nullable = ungraded>>
+    ..
+    UNIQUE (student_id, exam_id)
+}
+
+entity "submission_text_answers" as sta {
+    * **id** : INT  <<PK, AUTO_INCREMENT>>
+    --
+    * submission_id : INT  <<FK>>
+    * question_id   : INT  <<FK>>
+      text_answer   : TEXT
+    ..
+    UNIQUE (submission_id, question_id)
+}
+
+' ═══════════════════════════════════════════════
+'  RELATIONSHIPS
+' ═══════════════════════════════════════════════
+
+users           ||--o{ exams        : "creates\n(created_by → user_id)\nON DELETE RESTRICT"
+users           ||--o{ submissions  : "submits\n(student_id → user_id)\nON DELETE RESTRICT"
+exams           ||--o{ questions    : "contains\n(exam_id → id)\nON DELETE CASCADE"
+exams           ||--o{ submissions  : "receives\n(exam_id → id)\nON DELETE CASCADE"
+submissions     ||--o{ sta          : "has text answers\n(submission_id)\nON DELETE CASCADE"
+questions       ||--o{ sta          : "answered by\n(question_id)\nON DELETE CASCADE"
+
+@enduml

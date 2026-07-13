@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.exam.controller.ResultController"
+            prefWidth="960" prefHeight="680">
+
+    <!-- ══ TOP BAR ════════════════════════════════════════════════ -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+            <padding><Insets top="0" right="24" bottom="0" left="24"/></padding>
+
+            <VBox spacing="2" minHeight="56" alignment="CENTER_LEFT">
+                <Label text="Student Dashboard" styleClass="subtitle-label"/>
+                <Label text="My Exam Results" styleClass="title-label"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!--
+                welcomeLabel — controller sets "Results for: username".
+                Displayed as a right-aligned identity label.
+            -->
+            <Label fx:id="welcomeLabel" styleClass="subtitle-label"/>
+
+            <Separator orientation="VERTICAL"
+                       style="-fx-padding: 10 4; -fx-background-color:#E8E8EC;"/>
+
+            <Button text="↺ Refresh"
+                    onAction="#handleRefresh"
+                    styleClass="secondary-button"/>
+            <Button text="← Dashboard"
+                    onAction="#handleBack"
+                    styleClass="secondary-button"/>
+        </HBox>
+    </top>
+
+    <!-- ══ CENTER ══════════════════════════════════════════════════ -->
+    <center>
+        <VBox spacing="16">
+            <padding><Insets top="20" right="24" bottom="16" left="24"/></padding>
+
+            <!-- ══════════════════════════════════════════════════════
+                 SUMMARY CARD
+                 summaryLabel is set by controller after async load:
+                 "Total: X  |  Graded: Y  |  Pending: Z"
+
+                 The three KPI columns are STATIC decorative anchors
+                 that label the three metrics contained in summaryLabel.
+                 The actual numeric data is shown via summaryLabel below.
+                 ══════════════════════════════════════════════════════ -->
+            <VBox styleClass="section-card" spacing="0">
+
+                <!-- Accent-tinted card header -->
+                <HBox alignment="CENTER_LEFT"
+                      style="-fx-background-color:#EDEDFA;
+                             -fx-background-radius:12 12 0 0;">
+                    <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                    <VBox spacing="2">
+                        <Label text="Submission Overview"
+                               style="-fx-font-size:14px; -fx-font-weight:bold;
+                                      -fx-text-fill:#5B5BD6;"/>
+                        <Label text="Your exam activity at a glance"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+                </HBox>
+
+                <Separator style="-fx-background-color:#C4C4E8;"/>
+
+                <!-- Three KPI columns — decorative category indicators -->
+                <HBox spacing="0">
+
+                    <!-- Total submissions -->
+                    <VBox spacing="4" alignment="CENTER"
+                          HBox.hgrow="ALWAYS"
+                          style="-fx-padding: 16 0 14 0;
+                                 -fx-border-color: transparent #E8E8EC transparent transparent;
+                                 -fx-border-width: 0 1 0 0;">
+                        <Label text="●"
+                               style="-fx-text-fill:#5B5BD6; -fx-font-size:22px;"/>
+                        <Label text="Total Submitted"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+
+                    <!-- Graded -->
+                    <VBox spacing="4" alignment="CENTER"
+                          HBox.hgrow="ALWAYS"
+                          style="-fx-padding: 16 0 14 0;
+                                 -fx-border-color: transparent #E8E8EC transparent transparent;
+                                 -fx-border-width: 0 1 0 0;">
+                        <Label text="●"
+                               style="-fx-text-fill:#3D9A50; -fx-font-size:22px;"/>
+                        <Label text="Graded"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+
+                    <!-- Pending -->
+                    <VBox spacing="4" alignment="CENTER"
+                          HBox.hgrow="ALWAYS"
+                          style="-fx-padding: 16 0 14 0;">
+                        <Label text="●"
+                               style="-fx-text-fill:#C99A2E; -fx-font-size:22px;"/>
+                        <Label text="Pending Grading"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+                </HBox>
+
+                <Separator style="-fx-background-color:#E8E8EC;"/>
+
+                <!--
+                    summaryLabel stat line — controller sets the full text:
+                    "Total: X  |  Graded: Y  |  Pending: Z"
+                    Displayed prominently as the headline metric row.
+                -->
+                <HBox alignment="CENTER">
+                    <padding><Insets top="14" right="24" bottom="16" left="24"/></padding>
+                    <Label fx:id="summaryLabel"
+                           wrapText="true"
+                           style="-fx-font-size:16px; -fx-font-weight:bold;
+                                  -fx-text-fill:#16161A;
+                                  -fx-letter-spacing:0.3;"/>
+                </HBox>
+            </VBox>
+
+            <!-- ══════════════════════════════════════════════════════
+                 SUBMISSION HISTORY CARD
+                 resultTable columns:
+                   examCol      — exam title
+                   scoreCol     — "X%" or "Pending grading"
+                   submittedCol — timestamp (T replaced with space by controller)
+                 ══════════════════════════════════════════════════════ -->
+            <VBox styleClass="section-card" VBox.vgrow="ALWAYS" spacing="0">
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                    <VBox spacing="2">
+                        <Label text="Submission History" styleClass="section-title"/>
+                        <Label text="All submitted exams — scores shown as % or Pending grading"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+                </HBox>
+
+                <Separator style="-fx-background-color:#E8E8EC;"/>
+
+                <TableView fx:id="resultTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="examCol"
+                                     text="Exam"
+                                     prefWidth="440"/>
+                        <TableColumn fx:id="scoreCol"
+                                     text="Score"
+                                     prefWidth="160"/>
+                        <TableColumn fx:id="submittedCol"
+                                     text="Submitted At"
+                                     prefWidth="236"/>
+                    </columns>
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="8">
+                            <Label text="No submissions yet"
+                                   style="-fx-font-size:14px; -fx-font-weight:bold;
+                                          -fx-text-fill:#9B9BA4;"/>
+                            <Label text="Complete an exam to see your results here."
+                                   style="-fx-font-size:12px; -fx-text-fill:#9B9BA4;"/>
+                        </VBox>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+
+    <!-- ══ STATUS BAR ══════════════════════════════════════════════ -->
+    <bottom>
+        <HBox styleClass="status-bar">
+            <padding><Insets top="7" right="24" bottom="7" left="24"/></padding>
+            <Label fx:id="statusLabel" styleClass="status-label"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

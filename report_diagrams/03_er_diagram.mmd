@@ -1,0 +1,62 @@
+---
+title: Online Examination System — Entity Relationship Diagram
+---
+erDiagram
+
+    users {
+        INT         user_id         PK  "AUTO_INCREMENT"
+        VARCHAR100  username            "NOT NULL, UNIQUE"
+        VARCHAR255  password            "NOT NULL (BCrypt hash)"
+        ENUM        role                "ADMIN | STUDENT"
+    }
+
+    exams {
+        INT         id              PK  "AUTO_INCREMENT"
+        VARCHAR255  title               "NOT NULL"
+        TEXT        description         "nullable"
+        VARCHAR500  question_file_path  "nullable — reference doc"
+        INT         time_limit_minutes  "DEFAULT 30"
+        ENUM        status              "DRAFT | PUBLISHED"
+        INT         created_by      FK  "-> users.user_id"
+        TIMESTAMP   created_at          "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    questions {
+        INT         id              PK  "AUTO_INCREMENT"
+        INT         exam_id         FK  "-> exams.id CASCADE"
+        TEXT        question_text       "NOT NULL"
+        VARCHAR500  option_a            "DEFAULT ''"
+        VARCHAR500  option_b            "DEFAULT ''"
+        VARCHAR500  option_c            "DEFAULT ''"
+        VARCHAR500  option_d            "DEFAULT ''"
+        CHAR1       correct_option      "A/B/C/D or '-' for TEXT"
+        INT         question_order      "DEFAULT 1"
+        ENUM        question_type       "MCQ | TEXT"
+        VARCHAR500  image_path          "nullable (Phase 3)"
+    }
+
+    submissions {
+        INT         submission_id   PK  "AUTO_INCREMENT"
+        INT         student_id      FK  "-> users.user_id RESTRICT"
+        INT         exam_id         FK  "-> exams.id CASCADE"
+        TEXT        answer_text         "MCQ: 'q1:A|q2:B|...'"
+        VARCHAR500  answer_image_path   "nullable"
+        TIMESTAMP   submit_time         "DEFAULT CURRENT_TIMESTAMP"
+        INT         score               "nullable — null = ungraded"
+    }
+
+    submission_text_answers {
+        INT         id              PK  "AUTO_INCREMENT"
+        INT         submission_id   FK  "-> submissions.submission_id CASCADE"
+        INT         question_id     FK  "-> questions.id CASCADE"
+        TEXT        text_answer         "nullable"
+    }
+
+    %% ─── Relationships ───────────────────────────────────────────────
+
+    users           ||--o{ exams                     : "creates (created_by)"
+    users           ||--o{ submissions               : "submits (student_id)"
+    exams           ||--o{ questions                 : "contains (exam_id)"
+    exams           ||--o{ submissions               : "receives (exam_id)"
+    submissions     ||--o{ submission_text_answers   : "has text answers"
+    questions       ||--o{ submission_text_answers   : "answered by"

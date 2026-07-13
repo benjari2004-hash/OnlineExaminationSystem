@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.exam.controller.ExamTakingController"
+            prefWidth="1080" prefHeight="700">
+
+    <fx:define>
+        <ToggleGroup fx:id="answersGroup"/>
+    </fx:define>
+
+    <!-- ══ TOP BAR ════════════════════════════════════════════════ -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="top-bar">
+            <padding><Insets top="0" right="20" bottom="0" left="20"/></padding>
+
+            <!-- Exam identity — left -->
+            <VBox spacing="2" alignment="CENTER_LEFT" minHeight="54">
+                <Label text="Online Examination System" styleClass="subtitle-label"/>
+                <Label fx:id="examTitleLabel" text="Loading..." styleClass="title-label"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!--
+                Progress group: pill label + thin progress bar track.
+                The bar is purely visual — the controller does not inject it
+                (no @FXML ProgressBar field). It initialises at 0.0 and
+                reflects "start of exam" which is always correct on load.
+            -->
+            <VBox spacing="5" alignment="CENTER">
+                <Label fx:id="questionCounterLabel" text="Question 0 / 0"
+                       style="-fx-font-size:12px; -fx-font-weight:bold;
+                              -fx-text-fill:#6E6E78;
+                              -fx-background-color:#F4F4F8;
+                              -fx-background-radius:20;
+                              -fx-border-color:#E8E8EC;
+                              -fx-border-radius:20;
+                              -fx-border-width:1;
+                              -fx-padding: 5 16;"/>
+                <ProgressBar progress="0.0"
+                             maxWidth="Infinity"
+                             style="-fx-pref-height:4;
+                                    -fx-accent:#5B5BD6;
+                                    -fx-background-radius:4;
+                                    -fx-border-radius:4;"/>
+            </VBox>
+
+            <Separator orientation="VERTICAL"
+                       style="-fx-padding: 10 4; -fx-background-color:#E8E8EC;"/>
+
+            <!--
+                Timer status card — compact rounded card housing the
+                "Remaining Time" meta label and the live timerLabel.
+                The controller overrides timerLabel inline style at ≤ 60 s;
+                that override affects only the inner Label, not this card.
+            -->
+            <VBox alignment="CENTER" spacing="3" minWidth="120"
+                  style="-fx-background-color:#F4F4FF;
+                         -fx-background-radius:10;
+                         -fx-border-color:#C4C4E8;
+                         -fx-border-radius:10;
+                         -fx-border-width:1;
+                         -fx-padding: 8 16;">
+                <Label text="Remaining Time"
+                       style="-fx-font-size:10px; -fx-font-weight:bold;
+                              -fx-text-fill:#9B9BA4;"/>
+                <Label fx:id="timerLabel" text="--:--" styleClass="timer-label"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <!-- ══ CENTER: question + answers ║ webcam sidebar ═══════════ -->
+    <center>
+        <HBox>
+
+            <!-- Main scrollable content area -->
+            <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS"
+                        style="-fx-border-color: transparent;
+                               -fx-background-color: #FBFBFD;">
+                <VBox spacing="14">
+                    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+
+                    <!--
+                        Reference file button — controller sets visible+managed=true
+                        when the exam has an attached file; hidden by default.
+                    -->
+                    <Button fx:id="viewQuestionFileButton"
+                            text="📎 View Reference File"
+                            onAction="#handleViewQuestionFile"
+                            visible="false" managed="false"
+                            styleClass="secondary-button"/>
+
+                    <!-- ── QUESTION CARD ────────────────────────── -->
+                    <VBox styleClass="question-card" spacing="14">
+                        <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+
+                        <Label text="Question" styleClass="section-title"/>
+
+                        <!--
+                            Controller calls questionTextLabel.setText(q.getQuestionText()).
+                            wrapText handles long text; outer ScrollPane scrolls the page.
+                        -->
+                        <Label fx:id="questionTextLabel"
+                               wrapText="true"
+                               maxWidth="Infinity"
+                               style="-fx-font-size:15px; -fx-text-fill:#16161A;
+                                      -fx-line-spacing:4;"/>
+
+                        <!--
+                            Per-question image — controller shows/hides via
+                            questionImageRow.setVisible() + setManaged().
+                        -->
+                        <HBox fx:id="questionImageRow"
+                              spacing="14" alignment="CENTER_LEFT"
+                              visible="false" managed="false">
+                            <ImageView fx:id="questionImageView"
+                                       fitWidth="210" fitHeight="150"
+                                       preserveRatio="true"
+                                       style="-fx-effect:
+                                              dropshadow(gaussian, rgba(0,0,0,0.10),
+                                              8, 0, 0, 2);"/>
+                            <Button text="Full Size"
+                                    onAction="#handleViewQuestionImage"
+                                    styleClass="secondary-button"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- ── ANSWER CARD ─────────────────────────── -->
+                    <VBox styleClass="answer-card" spacing="12">
+                        <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+                        <!--
+                            MCQ options — controller shows/hides this VBox
+                            and sets text on each RadioButton.
+                        -->
+                        <VBox fx:id="mcqOptionsBox" spacing="8">
+                            <Label text="Choose your answer" styleClass="field-label"/>
+                            <RadioButton fx:id="optionA" toggleGroup="$answersGroup"
+                                         text="A)" maxWidth="Infinity"/>
+                            <RadioButton fx:id="optionB" toggleGroup="$answersGroup"
+                                         text="B)" maxWidth="Infinity"/>
+                            <RadioButton fx:id="optionC" toggleGroup="$answersGroup"
+                                         text="C)" maxWidth="Infinity"/>
+                            <RadioButton fx:id="optionD" toggleGroup="$answersGroup"
+                                         text="D)" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <!--
+                            Open-ended text area — controller shows for TEXT questions,
+                            hides for MCQ (setVisible + setManaged).
+                        -->
+                        <VBox fx:id="textAnswerBox" spacing="6"
+                              visible="false" managed="false">
+                            <Label text="Your answer" styleClass="field-label"/>
+                            <TextArea fx:id="openAnswerArea"
+                                      promptText="Type your answer here..."
+                                      prefHeight="140"
+                                      wrapText="true"
+                                      styleClass="text-area"/>
+                        </VBox>
+
+                        <!-- Image attachment row -->
+                        <HBox spacing="10" alignment="CENTER_LEFT"
+                              style="-fx-border-color: #E8E8EC transparent transparent transparent;
+                                     -fx-border-width: 1 0 0 0;
+                                     -fx-padding: 12 0 0 0;">
+                            <Button fx:id="uploadImageButton"
+                                    text="↑ Attach Image"
+                                    onAction="#handleUploadImage"
+                                    styleClass="secondary-button"/>
+                            <Label fx:id="imageFileLabel"
+                                   text="No image attached"
+                                   styleClass="subtitle-label"/>
+                        </HBox>
+                    </VBox>
+
+                </VBox>
+            </ScrollPane>
+
+            <!-- ── WEBCAM MONITORING SIDEBAR ──────────────────── -->
+            <!--
+                fx:id="webcamPanel" kept for FXML compatibility.
+                Controller injects webcamView, webcamStatusLabel,
+                toggleRecordButton directly — not the VBox container.
+            -->
+            <VBox fx:id="webcamPanel"
+                  spacing="10" alignment="TOP_CENTER"
+                  prefWidth="200" minWidth="200" maxWidth="200"
+                  styleClass="webcam-panel">
+                <padding><Insets top="18" right="12" bottom="18" left="12"/></padding>
+
+                <!-- Header row: title + live indicator -->
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="MONITORING" styleClass="webcam-header"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <!--
+                        Purely visual "● Live" badge — no fx:id, no controller logic.
+                        Signals the webcam feed is active (camera starts on exam open).
+                    -->
+                    <Label text="● Live"
+                           style="-fx-font-size:9px; -fx-font-weight:bold;
+                                  -fx-text-fill:#3D9A50;"/>
+                </HBox>
+
+                <!-- Live feed — controller writes frames via webcamView.setImage() -->
+                <ImageView fx:id="webcamView"
+                           fitWidth="176" fitHeight="132"
+                           preserveRatio="true"
+                           style="-fx-background-radius: 8;"/>
+
+                <!-- Status text — controller sets: "Camera active" / "Recording..." -->
+                <Label fx:id="webcamStatusLabel"
+                       text="Starting camera..."
+                       wrapText="true"
+                       styleClass="webcam-status"/>
+
+                <!-- Record toggle — controller sets text + inline style when recording -->
+                <Button fx:id="toggleRecordButton"
+                        text="Start Recording"
+                        onAction="#handleToggleRecording"
+                        styleClass="webcam-record-btn"
+                        maxWidth="Infinity"/>
+            </VBox>
+
+        </HBox>
+    </center>
+
+    <!-- ══ BOTTOM NAVIGATION BAR ══════════════════════════════════ -->
+    <bottom>
+        <VBox styleClass="bottom-bar" spacing="0">
+            <padding><Insets top="10" right="20" bottom="10" left="20"/></padding>
+
+            <HBox spacing="8" alignment="CENTER_RIGHT">
+
+                <!-- Far left: exit exam -->
+                <Button text="← Dashboard"
+                        onAction="#handleBack"
+                        styleClass="secondary-button"/>
+
+                <!-- Centre: status message — controller calls statusLabel.setText() -->
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" styleClass="status-label"/>
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!--
+                    AI Assistant — secondary action, styled as outlined button.
+                    Controller replaces text with "AI Assistant ▼/▲".
+                -->
+                <Button fx:id="toggleAiButton"
+                        text="AI Assistant"
+                        onAction="#handleToggleAiPanel"
+                        styleClass="secondary-button"/>
+
+                <Separator orientation="VERTICAL"
+                           style="-fx-padding: 4 4; -fx-background-color:#E8E8EC;"/>
+
+                <Button fx:id="prevButton"
+                        text="← Prev"
+                        onAction="#handlePrevious"
+                        styleClass="secondary-button"/>
+                <Button fx:id="nextButton"
+                        text="Next →"
+                        onAction="#handleNext"
+                        styleClass="primary-button"/>
+
+                <!--
+                    Submit — enlarged primary action (.submit-primary CSS class):
+                    15px bold, 10 28 padding, stronger shadow.
+                    Visually distinct from the nav buttons to signal "final action".
+                -->
+                <Button fx:id="submitButton"
+                        text="✓ Submit Exam"
+                        onAction="#handleSubmit"
+                        styleClass="submit-primary"/>
+            </HBox>
+        </VBox>
+    </bottom>
+
+</BorderPane>

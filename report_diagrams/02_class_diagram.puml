@@ -1,0 +1,380 @@
+@startuml class_diagram
+!theme plain
+skinparam backgroundColor #FBFBFD
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #5B5BD6
+skinparam classHeaderBackgroundColor #EDEDFA
+skinparam arrowColor #5B5BD6
+skinparam stereotypeCBackgroundColor #C4C4E8
+skinparam packageStyle rectangle
+skinparam packageBackgroundColor #FBFBFD
+skinparam packageBorderColor #E8E8EC
+
+' ═══════════════════════════════════════════════
+'  ENUMS
+' ═══════════════════════════════════════════════
+enum Role {
+    ADMIN
+    STUDENT
+}
+
+enum ExamStatus <<Exam.Status>> {
+    DRAFT
+    PUBLISHED
+}
+
+enum QuestionType <<Question.QuestionType>> {
+    MCQ
+    TEXT
+}
+
+' ═══════════════════════════════════════════════
+'  MODELS
+' ═══════════════════════════════════════════════
+package "Model" {
+
+    class User {
+        - int id
+        - String username
+        - String password
+        - Role role
+        - LocalDateTime createdAt
+        + User(username, password, role)
+        + boolean equals(Object)
+    }
+
+    class Exam {
+        - int id
+        - String title
+        - String description
+        - String questionFilePath
+        - int timeLimitMinutes
+        - ExamStatus status
+        - int createdBy
+        - LocalDateTime createdAt
+        + Exam(title, description, filePath, timeLimit, createdBy)
+    }
+
+    class Question {
+        - int id
+        - int examId
+        - String questionText
+        - String optionA
+        - String optionB
+        - String optionC
+        - String optionD
+        - char correctOption
+        - int questionOrder
+        - QuestionType questionType
+        - String imagePath
+        + String getOptionByLetter(char letter)
+    }
+
+    class Submission {
+        - int id
+        - int studentId
+        - int examId
+        - String answerText
+        - String answerFilePath
+        - LocalDateTime submittedAt
+        - Integer score
+        - String studentUsername
+        - String examTitle
+        + Submission(studentId, examId, answerText, filePath)
+        + boolean isGraded()
+    }
+
+    class ChatMessage <<record>> {
+        + String role
+        + String content
+    }
+}
+
+' ═══════════════════════════════════════════════
+'  DAO LAYER
+' ═══════════════════════════════════════════════
+package "DAO" {
+
+    class UserDAO {
+        + Optional<User> findByUsername(String)
+        + Optional<User> findById(int)
+        + List<User> findAllStudents()
+        + int insert(User)
+        + void updatePassword(int, String)
+        + boolean usernameExists(String)
+    }
+
+    class ExamDAO {
+        + int insert(Exam)
+        + void update(Exam)
+        + void delete(int)
+        + Optional<Exam> findById(int)
+        + List<Exam> findAll()
+        + List<Exam> findPublished()
+        + void updateStatus(int, ExamStatus)
+    }
+
+    class QuestionDAO {
+        + int insert(Question)
+        + void update(Question)
+        + List<Question> findByExam(int)
+        + void deleteById(int)
+        + void deleteByExam(int)
+        + int countByExam(int)
+    }
+
+    class SubmissionDAO {
+        + int insert(Submission)
+        + void updateScore(int, int)
+        + Optional<Submission> findByStudentAndExam(int, int)
+        + List<Submission> findByStudent(int)
+        + List<Submission> findByExam(int)
+        + List<Submission> findAll()
+        + boolean hasSubmitted(int, int)
+        + void insertTextAnswers(int, Map)
+        + Map findTextAnswersBySubmission(int)
+    }
+}
+
+' ═══════════════════════════════════════════════
+'  SERVICE LAYER
+' ═══════════════════════════════════════════════
+package "Service" {
+
+    class AuthService {
+        + User login(String, String)
+        + void logout()
+        + User registerStudent(String, String)
+    }
+
+    interface AIService {
+        + boolean isConfigured()
+        + String chat(String, List)
+    }
+
+    class AIServiceFactory {
+        - {static} AIService instance
+        + {static} AIService getInstance()
+        + {static} String diagnose()
+        - {static} AIService create()
+    }
+
+    class OpenAIService {
+        - String apiKey
+        - String model
+        - String baseUrl
+        - HttpClient client
+        + boolean isConfigured()
+        + String chat(String, List)
+        - String extractContent(String)
+        - String escape(String)
+    }
+
+    class OllamaService {
+        - OpenAIService delegate
+        + boolean isConfigured()
+        + String chat(String, List)
+    }
+}
+
+' ═══════════════════════════════════════════════
+'  UTILITIES
+' ═══════════════════════════════════════════════
+package "Util" {
+
+    class DatabaseConnection {
+        + {static} Connection getConnection()
+        + {static} void closeConnection(Connection)
+    }
+
+    class SessionManager {
+        - {static} User currentUser
+        - {static} Exam activeExam
+        + {static} void login(User)
+        + {static} void logout()
+        + {static} User getCurrentUser()
+        + {static} boolean isAdmin()
+        + {static} boolean isStudent()
+        + {static} void startExam(Exam)
+        + {static} void endExam()
+        + {static} boolean isInExam()
+    }
+
+    class NavigationManager {
+        - {static} Stage primaryStage
+        - {static} Exam pendingExam
+        + {static} void init(Stage)
+        + {static} void navigateTo(String, String)
+        + {static} void setPendingExam(Exam)
+        + {static} Exam getPendingExam()
+    }
+
+    class FileHandler {
+        - {static} String UPLOAD_DIR
+        - {static} long MAX_FILE_BYTES
+        + {static} void initDirectories()
+        + {static} String saveQuestionFile(File)
+        + {static} String saveAnswerFile(File)
+        + {static} String saveQuestionImage(File)
+        + {static} boolean fileExists(String)
+    }
+
+    class PasswordHasher {
+        - {static} int BCRYPT_ROUNDS
+        + {static} String hash(String)
+        + {static} boolean verify(String, String)
+        + {static} boolean isHashed(String)
+    }
+
+    class WebcamService {
+        - Webcam webcam
+        - volatile boolean running
+        - volatile boolean recording
+        - volatile Consumer frameConsumer
+        + boolean start(Consumer)
+        + void startRecording(String)
+        + void stopRecording()
+        + void stop()
+        + boolean isRunning()
+        + boolean isRecording()
+    }
+}
+
+' ═══════════════════════════════════════════════
+'  CONTROLLERS (key dependencies only)
+' ═══════════════════════════════════════════════
+package "Controller" {
+
+    class LoginController {
+        + void handleLogin()
+        + void handleRegister()
+    }
+
+    class RegisterController {
+        + void handleRegister()
+        + void handleBack()
+    }
+
+    class AdminDashboardController {
+        + void handleCreateExam()
+        + void handleEditExam()
+        + void handlePublishExam()
+        + void handleDeleteExam()
+        + void handleGradeSubmission()
+        + void handleOpenExamReview()
+    }
+
+    class StudentDashboardController {
+        + void handleStartExam()
+        + void handleViewResults()
+    }
+
+    class CreateExamController {
+        - List pendingQuestions
+        + void handleAddQuestion()
+        + void handleRemoveQuestion()
+        + void handleSave()
+    }
+
+    class EditExamController {
+        - List pendingQuestions
+        + void handleAddQuestion()
+        + void handleRemoveQuestion()
+        + void handleSave()
+    }
+
+    class ExamTakingController {
+        - Map answers
+        - Map textAnswers
+        + void showQuestion(int)
+        + void doSubmit()
+        + void startTimer(int)
+        + void sendAiMessage()
+    }
+
+    class ExamReviewController {
+        + void showDetail(Submission)
+        + String buildAnswerDisplay(Submission)
+        + void handleSaveScore()
+    }
+
+    class ResultController {
+        + void loadResults()
+    }
+}
+
+' ═══════════════════════════════════════════════
+'  RELATIONSHIPS
+' ═══════════════════════════════════════════════
+
+' Model associations
+User         "1" --> "1"    Role          : has
+Exam         "1" --> "1"    ExamStatus    : has
+Question     "1" --> "1"    QuestionType  : has
+Exam         "1" *-- "0..*" Question      : contains
+User         "1" *-- "0..*" Submission    : submits
+Exam         "1" *-- "0..*" Submission    : receives
+
+' DAO creates models
+UserDAO       ..>  User       : creates
+ExamDAO       ..>  Exam       : creates
+QuestionDAO   ..>  Question   : creates
+SubmissionDAO ..>  Submission : creates
+
+' All DAOs use DatabaseConnection
+UserDAO       ..>  DatabaseConnection : uses
+ExamDAO       ..>  DatabaseConnection : uses
+QuestionDAO   ..>  DatabaseConnection : uses
+SubmissionDAO ..>  DatabaseConnection : uses
+
+' Services
+AuthService       ..>  UserDAO        : uses
+AuthService       ..>  PasswordHasher : uses
+AuthService       ..>  SessionManager : uses
+AIServiceFactory  ..>  OpenAIService  : creates
+AIServiceFactory  ..>  OllamaService  : creates
+OpenAIService     ..|> AIService
+OllamaService     ..|> AIService
+OllamaService     ..>  OpenAIService  : wraps
+
+' Static holders
+NavigationManager ..>  Exam : holds pending
+SessionManager    ..>  User : holds current
+SessionManager    ..>  Exam : holds active
+
+' Controllers
+LoginController            ..>  AuthService
+LoginController            ..>  NavigationManager
+RegisterController         ..>  AuthService
+RegisterController         ..>  NavigationManager
+AdminDashboardController   ..>  ExamDAO
+AdminDashboardController   ..>  SubmissionDAO
+AdminDashboardController   ..>  SessionManager
+AdminDashboardController   ..>  NavigationManager
+StudentDashboardController ..>  ExamDAO
+StudentDashboardController ..>  SubmissionDAO
+StudentDashboardController ..>  SessionManager
+StudentDashboardController ..>  NavigationManager
+CreateExamController       ..>  ExamDAO
+CreateExamController       ..>  QuestionDAO
+CreateExamController       ..>  FileHandler
+CreateExamController       ..>  NavigationManager
+EditExamController         ..>  ExamDAO
+EditExamController         ..>  QuestionDAO
+EditExamController         ..>  FileHandler
+EditExamController         ..>  NavigationManager
+ExamTakingController       ..>  QuestionDAO
+ExamTakingController       ..>  SubmissionDAO
+ExamTakingController       ..>  WebcamService
+ExamTakingController       ..>  AIServiceFactory
+ExamTakingController       ..>  FileHandler
+ExamTakingController       ..>  SessionManager
+ExamReviewController       ..>  ExamDAO
+ExamReviewController       ..>  SubmissionDAO
+ExamReviewController       ..>  QuestionDAO
+ExamReviewController       ..>  NavigationManager
+ResultController           ..>  SubmissionDAO
+ResultController           ..>  SessionManager
+
+@enduml

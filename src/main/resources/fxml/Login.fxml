@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.exam.controller.LoginController"
+      prefWidth="900" prefHeight="620"
+      styleClass="login-root">
+
+    <!-- ══ LEFT: Light brand panel (≈35% width) ════════════════ -->
+    <VBox styleClass="auth-brand-panel"
+          prefWidth="316" minWidth="316" maxWidth="316"
+          alignment="CENTER" spacing="0">
+        <padding><Insets top="52" right="40" bottom="52" left="40"/></padding>
+
+        <!-- Top spacer — pushes branding to vertical center -->
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!--
+            Abstract decorative element: three concentric circles
+            with the accent logo mark at the center.
+            min/max constraints prevent StackPane from stretching Regions.
+        -->
+        <StackPane alignment="CENTER">
+            <!-- Outermost halo (6 % opacity violet) -->
+            <Region style="-fx-background-color: rgba(91,91,214,0.06);
+                           -fx-background-radius: 100;
+                           -fx-min-width: 180; -fx-min-height: 180;
+                           -fx-max-width: 180; -fx-max-height: 180;"/>
+            <!-- Middle ring (10 % opacity violet) -->
+            <Region style="-fx-background-color: rgba(91,91,214,0.10);
+                           -fx-background-radius: 100;
+                           -fx-min-width: 118; -fx-min-height: 118;
+                           -fx-max-width: 118; -fx-max-height: 118;"/>
+            <!-- Logo mark in centre -->
+            <VBox styleClass="auth-logo-mark" alignment="CENTER">
+                <Label text="OE"
+                       style="-fx-font-size:20px; -fx-font-weight:bold; -fx-text-fill:white;"/>
+            </VBox>
+        </StackPane>
+
+        <!-- App name -->
+        <Label text="Online Examination System"
+               styleClass="auth-panel-title"
+               wrapText="true"
+               maxWidth="Infinity"
+               alignment="CENTER">
+            <VBox.margin><Insets top="28" bottom="8"/></VBox.margin>
+        </Label>
+
+        <!-- Tagline -->
+        <Label text="Secure · Reliable · Modern"
+               styleClass="auth-panel-tagline"
+               maxWidth="Infinity"
+               alignment="CENTER"/>
+
+        <!-- Bottom spacer — mirrors top spacer -->
+        <Region VBox.vgrow="ALWAYS"/>
+    </VBox>
+
+    <!-- ══ RIGHT: Gray panel with centered white card (≈65%) ════ -->
+    <StackPane HBox.hgrow="ALWAYS" styleClass="auth-right-panel">
+
+        <!--
+            maxHeight="-Infinity" == USE_PREF_SIZE:
+            prevents StackPane from stretching the card to full height,
+            so the card sizes to its content and is centered by StackPane.
+        -->
+        <VBox styleClass="auth-card"
+              maxWidth="360" maxHeight="-Infinity"
+              spacing="0">
+            <padding><Insets top="40" right="48" bottom="40" left="48"/></padding>
+
+            <!-- Screen heading -->
+            <Label text="Welcome back"           styleClass="auth-title"/>
+            <Label text="Sign in to your account" styleClass="auth-subtitle">
+                <VBox.margin><Insets top="4"/></VBox.margin>
+            </Label>
+
+            <!-- Username -->
+            <VBox spacing="6">
+                <VBox.margin><Insets top="28"/></VBox.margin>
+                <Label text="Username" styleClass="field-label"/>
+                <TextField fx:id="usernameField"
+                           promptText="Enter your username"
+                           styleClass="text-field"/>
+            </VBox>
+
+            <!-- Password -->
+            <VBox spacing="6">
+                <VBox.margin><Insets top="14"/></VBox.margin>
+                <Label text="Password" styleClass="field-label"/>
+                <PasswordField fx:id="passwordField"
+                               promptText="Enter your password"
+                               styleClass="text-field"/>
+            </VBox>
+
+            <!-- Inline error (controller toggles visible) -->
+            <Label fx:id="errorLabel"
+                   styleClass="error-label"
+                   wrapText="true"
+                   visible="false"
+                   maxWidth="Infinity">
+                <VBox.margin><Insets top="10"/></VBox.margin>
+            </Label>
+
+            <!-- ── Primary action ── -->
+            <Button fx:id="loginButton"
+                    text="Sign In  →"
+                    onAction="#handleLogin"
+                    styleClass="primary-button"
+                    maxWidth="Infinity">
+                <VBox.margin><Insets top="20"/></VBox.margin>
+            </Button>
+
+            <Separator><VBox.margin><Insets top="24" bottom="16"/></VBox.margin></Separator>
+
+            <Label text="Don't have an account?"
+                   styleClass="subtitle-label"
+                   maxWidth="Infinity"
+                   alignment="CENTER"/>
+
+            <!-- ── Secondary action ── -->
+            <Button text="Create student account"
+                    onAction="#handleRegister"
+                    styleClass="secondary-button"
+                    maxWidth="Infinity">
+                <VBox.margin><Insets top="10"/></VBox.margin>
+            </Button>
+        </VBox>
+
+    </StackPane>
+
+</HBox>

@@ -1,0 +1,136 @@
+@startuml system_architecture
+!theme plain
+skinparam backgroundColor #FBFBFD
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI, Arial"
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+    BorderThickness 1
+}
+skinparam database {
+    BackgroundColor #EDEDFA
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+}
+skinparam cloud {
+    BackgroundColor #FFF8E7
+    BorderColor     #C99A2E
+    FontColor       #16161A
+}
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor     #5B5BD6
+    FontColor       #16161A
+}
+skinparam ArrowColor #5B5BD6
+skinparam ArrowThickness 1.5
+skinparam linetype ortho
+
+' ═══════════════════════════════════════════
+'  TITLE
+' ═══════════════════════════════════════════
+title Online Examination System — Architecture Overview
+
+' ═══════════════════════════════════════════
+'  PRESENTATION LAYER
+' ═══════════════════════════════════════════
+rectangle "**Presentation Layer**\n//JavaFX UI//" as UI #EDEDFA {
+    component "Login.fxml\nRegister.fxml" as auth_screens
+    component "AdminDashboard.fxml\nCreateExam.fxml\nEditExam.fxml\nExamReview.fxml" as admin_screens
+    component "StudentDashboard.fxml\nExamTaking.fxml\nResult.fxml" as student_screens
+    component "style.css\n(Design System)" as css
+}
+
+' ═══════════════════════════════════════════
+'  CONTROLLER LAYER
+' ═══════════════════════════════════════════
+rectangle "**Controller Layer**\n//9 JavaFX Controllers//" as CTRL #EDF7ED {
+    component "LoginController\nRegisterController" as auth_ctrl
+    component "AdminDashboardController\nCreateExamController\nEditExamController\nExamReviewController" as admin_ctrl
+    component "StudentDashboardController\nExamTakingController\nResultController" as student_ctrl
+}
+
+' ═══════════════════════════════════════════
+'  SERVICE LAYER
+' ═══════════════════════════════════════════
+rectangle "**Service Layer**" as SVC #FFF3E0 {
+    component "AuthService\n(Login · Registration\nBCrypt upgrade)" as auth_svc
+    component "AIServiceFactory\n→ OpenAIService\n→ OllamaService" as ai_svc
+}
+
+' ═══════════════════════════════════════════
+'  DAO LAYER
+' ═══════════════════════════════════════════
+rectangle "**DAO Layer**\n//Data Access Objects//" as DAO #E8F4FD {
+    component "UserDAO" as user_dao
+    component "ExamDAO" as exam_dao
+    component "QuestionDAO" as q_dao
+    component "SubmissionDAO" as sub_dao
+}
+
+' ═══════════════════════════════════════════
+'  DATABASE
+' ═══════════════════════════════════════════
+database "**MySQL Database**\nonline_exam_db" as DB {
+    component "users\nexams\nquestions" as db_tables1
+    component "submissions\nsubmission_text_answers" as db_tables2
+}
+
+' ═══════════════════════════════════════════
+'  CROSS-CUTTING UTILITIES
+' ═══════════════════════════════════════════
+rectangle "**Utilities**\n//Cross-cutting//" as UTIL #F9F0FF {
+    component "SessionManager\n(login state · exam lock)" as session
+    component "NavigationManager\n(stage · screen routing)" as nav
+    component "FileHandler\n(upload · validate · copy)" as file_h
+    component "PasswordHasher\n(BCrypt 12 rounds)" as pw_h
+    component "DatabaseConnection\n(JDBC factory)" as db_conn
+}
+
+' ═══════════════════════════════════════════
+'  EXTERNAL MODULES
+' ═══════════════════════════════════════════
+rectangle "**AI Study Assistant**\n//External API//" as AI_MODULE #FFF8E7 {
+    component "OpenAI API\nor OpenRouter\nor Ollama (local)" as ai_api
+    component "ai.properties\n(provider · model · key)" as ai_props
+}
+
+rectangle "**Webcam Module**\n//Local Hardware//" as WEBCAM_MODULE #F0FFF0 {
+    component "WebcamService\n(capture thread · ~10 fps)" as webcam_svc
+    component "uploads/webcam_recordings/\n(JPEG frames)" as webcam_disk
+}
+
+rectangle "**File Storage**\n//Local Disk//" as FILES_MODULE #F5F5F5 {
+    component "uploads/questions/\nuploads/answers/\nuploads/question_images/" as upload_dirs
+}
+
+' ═══════════════════════════════════════════
+'  MAIN FLOW ARROWS (top-to-bottom)
+' ═══════════════════════════════════════════
+UI   -down->  CTRL  : "@FXML injection\n& user events"
+CTRL -down->  SVC   : "business logic calls"
+CTRL -down->  DAO   : "direct DAO calls\n(no service wrapper)"
+SVC  -down->  DAO   : "data access"
+DAO  -down->  DB    : "JDBC\nPreparedStatement"
+
+' ═══════════════════════════════════════════
+'  UTILITY CONNECTIONS
+' ═══════════════════════════════════════════
+CTRL -right-> UTIL   : "uses"
+SVC  -right-> UTIL   : "uses"
+DAO  -right-> db_conn : "getConnection()"
+
+' ═══════════════════════════════════════════
+'  EXTERNAL MODULE CONNECTIONS
+' ═══════════════════════════════════════════
+CTRL -down-> AI_MODULE     : "ExamTakingController\n→ AIServiceFactory.getInstance()"
+CTRL -down-> WEBCAM_MODULE : "ExamTakingController\n→ WebcamService"
+CTRL -down-> FILES_MODULE  : "Create/Edit/ExamTaking\n→ FileHandler"
+
+ai_props  -right-> ai_svc       : "reads config"
+webcam_svc -right-> webcam_disk : "saves JPEG frames"
+
+@enduml

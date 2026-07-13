@@ -1,0 +1,33 @@
+target/
+out/
+bin/
+
+*.class
+*.log
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+.DS_Store
+Thumbs.db
+# Secrets
+src/main/resources/ai.properties
+src/main/resources/database.properties
+
+# Uploads
+uploads/
+
+# Maven build
+target/

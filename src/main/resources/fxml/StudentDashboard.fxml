@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.exam.controller.StudentDashboardController"
+            prefWidth="960" prefHeight="680">
+
+    <!-- ══ TOP BAR ════════════════════════════════════════════════ -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+            <padding><Insets top="0" right="24" bottom="0" left="24"/></padding>
+
+            <!-- App identity -->
+            <VBox spacing="2" minHeight="56" alignment="CENTER_LEFT">
+                <Label text="Online Examination System" styleClass="subtitle-label"/>
+                <Label fx:id="welcomeLabel" styleClass="title-label"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Action buttons — right-aligned -->
+            <Button text="My Results"
+                    onAction="#handleViewResults"
+                    styleClass="secondary-button"/>
+            <Button text="↺ Refresh"
+                    onAction="#handleRefresh"
+                    styleClass="secondary-button"/>
+            <Separator orientation="VERTICAL"
+                       style="-fx-padding: 10 4; -fx-background-color: #E8E8EC;"/>
+            <Button text="Sign out"
+                    onAction="#handleLogout"
+                    styleClass="danger-button"/>
+        </HBox>
+    </top>
+
+    <!-- ══ CENTER ══════════════════════════════════════════════════ -->
+    <center>
+        <VBox spacing="16">
+            <padding><Insets top="24" right="24" bottom="16" left="24"/></padding>
+
+            <!-- ── Available Exams card ──────────────────────────── -->
+            <VBox styleClass="section-card" VBox.vgrow="ALWAYS" spacing="0">
+
+                <!-- Card header -->
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                    <VBox spacing="2">
+                        <Label text="Available Exams" styleClass="section-title"/>
+                        <Label text="Select an exam below, then click Start"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="▶  Start Selected Exam"
+                            onAction="#handleStartExam"
+                            styleClass="primary-button"/>
+                </HBox>
+
+                <Separator style="-fx-background-color: #E8E8EC;"/>
+
+                <!-- Table fills the rest of the card -->
+                <TableView fx:id="examTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="examIdCol"       text="ID"          prefWidth="52"/>
+                        <TableColumn fx:id="examTitleCol"    text="Title"       prefWidth="290"/>
+                        <TableColumn fx:id="examDescCol"     text="Description" prefWidth="352"/>
+                        <TableColumn fx:id="examDurationCol" text="Min"         prefWidth="72"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No exams are available right now."
+                               style="-fx-text-fill:#9B9BA4; -fx-font-size:13px;"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- ── My Results card ──────────────────────────────── -->
+            <VBox styleClass="section-card" VBox.vgrow="ALWAYS" spacing="0">
+
+                <!-- Card header -->
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                    <VBox spacing="2">
+                        <Label text="My Results" styleClass="section-title"/>
+                        <Label text="Scores from submitted exams"
+                               styleClass="subtitle-label"/>
+                    </VBox>
+                </HBox>
+
+                <Separator style="-fx-background-color: #E8E8EC;"/>
+
+                <TableView fx:id="resultTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="resExamCol"  text="Exam"      prefWidth="410"/>
+                        <TableColumn fx:id="resScoreCol" text="Score"     prefWidth="150"/>
+                        <TableColumn fx:id="resTimeCol"  text="Submitted" prefWidth="248"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="You have not submitted any exams yet."
+                               style="-fx-text-fill:#9B9BA4; -fx-font-size:13px;"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+
+    <!-- ══ STATUS BAR ══════════════════════════════════════════════ -->
+    <bottom>
+        <HBox styleClass="status-bar">
+            <padding><Insets top="7" right="24" bottom="7" left="24"/></padding>
+            <Label fx:id="statusLabel" styleClass="status-label"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
